@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard CRM — Ações do Mês</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0C0F14;
+  --surface: #13161D;
+  --surface2: #1A1E27;
+  --surface3: #222731;
+  --border: #2A2F3A;
+  --text: #E8ECF4;
+  --text-muted: #8A91A0;
+  --text-dim: #5A6173;
+  --accent: #6C5CE7;
+  --accent-light: #A29BFE;
+  --green: #00D68F;
+  --green-dim: rgba(0,214,143,0.12);
+  --red: #FF6B6B;
+  --red-dim: rgba(255,107,107,0.12);
+  --amber: #FECA57;
+  --amber-dim: rgba(254,202,87,0.12);
+  --blue: #48DBFB;
+  --blue-dim: rgba(72,219,251,0.12);
+  --pink: #FF9FF3;
+  --font-display: 'Fraunces', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 28px 40px 20px;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0;
+  background: rgba(12,15,20,0.85);
+  backdrop-filter: blur(20px); z-index: 100;
+}
+.header-left { display: flex; align-items: baseline; gap: 16px; }
+.header h1 { font-family: var(--font-display); font-weight: 500; font-size: 26px; letter-spacing: -0.5px; }
+.header .badge {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--accent-light); background: rgba(108,92,231,0.12);
+  padding: 4px 10px; border-radius: 20px;
+}
+.header-right { display: flex; align-items: center; gap: 14px; }
+.period-display {
+  font-size: 13px; color: var(--text-muted);
+  padding: 8px 16px; background: var(--surface);
+  border-radius: var(--radius-sm); border: 1px solid var(--border);
+}
+.week-selector {
+  display: flex; gap: 4px; background: var(--surface);
+  padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+}
+.week-btn {
+  padding: 6px 14px; font-size: 12px; font-weight: 500; font-family: var(--font-body);
+  color: var(--text-muted); background: transparent; border: none;
+  border-radius: 6px; cursor: pointer; transition: all 0.2s;
+}
+.week-btn:hover { color: var(--text); }
+.week-btn.active { background: var(--accent); color: white; }
+
+.filters-bar {
+  padding: 16px 40px; display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.filter-label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text-dim); margin-right: 6px;
+}
+.brand-chip {
+  padding: 6px 16px; font-size: 13px; font-weight: 500; font-family: var(--font-body);
+  color: var(--text-muted); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 24px; cursor: pointer; transition: all 0.25s; user-select: none;
+}
+.brand-chip:hover { border-color: var(--accent); color: var(--text); }
+.brand-chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+.loading-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 60vh; gap: 16px;
+}
+.loading-spinner {
+  width: 40px; height: 40px; border: 3px solid var(--border);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 14px; color: var(--text-muted); }
+.error-state { color: var(--red); text-align: center; padding: 60px; }
+.error-state h2 { font-family: var(--font-display); margin-bottom: 12px; }
+.error-state p { color: var(--text-muted); font-size: 14px; max-width: 500px; margin: 0 auto; }
+
+.main {
+  padding: 28px 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 18px;
+}
+
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px 24px; display: flex; flex-direction: column; gap: 6px;
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.kpi-card:nth-child(1)::before { background: var(--accent); }
+.kpi-card:nth-child(2)::before { background: var(--green); }
+.kpi-card:nth-child(3)::before { background: var(--amber); }
+.kpi-card:nth-child(4)::before { background: var(--blue); }
+.kpi-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); }
+.kpi-value { font-family: var(--font-display); font-size: 34px; font-weight: 500; letter-spacing: -1px; }
+.kpi-change {
+  font-size: 12px; font-weight: 600; display: inline-flex; align-items: center;
+  gap: 4px; padding: 2px 8px; border-radius: 12px; width: fit-content;
+}
+.kpi-change.up { color: var(--green); background: var(--green-dim); }
+.kpi-change.down { color: var(--red); background: var(--red-dim); }
+
+.chart-panel {
+  grid-column: 1 / 4; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+}
+.panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.panel-title { font-family: var(--font-display); font-size: 17px; font-weight: 500; }
+.panel-subtitle { font-size: 12px; color: var(--text-dim); }
+.chart-container { position: relative; height: 240px; }
+.chart-svg { width: 100%; height: 100%; }
+
+.ranking-panel {
+  grid-column: 4 / 5; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+}
+.rank-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.rank-item:last-child { border-bottom: none; }
+.rank-num { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--text-dim); width: 28px; text-align: center; }
+.rank-num.gold { color: var(--amber); }
+.rank-num.silver { color: #C0C0C0; }
+.rank-num.bronze { color: #CD7F32; }
+.rank-info { flex: 1; }
+.rank-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.rank-brand { font-size: 11px; color: var(--text-dim); }
+.rank-result { text-align: right; }
+.rank-value { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--green); }
+.rank-metric { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+
+.table-panel {
+  grid-column: 1 / 5; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+}
+.crm-table { width: 100%; border-collapse: collapse; }
+.crm-table thead th {
+  font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text-dim); padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border);
+}
+.crm-table tbody tr { transition: background 0.2s; }
+.crm-table tbody tr:hover { background: var(--surface2); }
+.crm-table tbody td { padding: 14px 12px; font-size: 13px; color: var(--text-muted); border-bottom: 1px solid rgba(42,47,58,0.5); }
+.crm-table .action-name { font-weight: 600; color: var(--text); }
+.status-tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.status-tag.concluida { background: var(--green-dim); color: var(--green); }
+.status-tag.ativa { background: var(--blue-dim); color: var(--blue); }
+.status-tag.planejada { background: var(--amber-dim); color: var(--amber); }
+.bar-cell { display: flex; align-items: center; gap: 8px; }
+.mini-bar { width: 80px; height: 6px; background: var(--surface3); border-radius: 3px; overflow: hidden; }
+.mini-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+.donut-section {
+  grid-column: 1 / 3; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+}
+.donut-layout { display: flex; align-items: center; gap: 30px; }
+.donut-svg { width: 180px; height: 180px; }
+.donut-legend { display: flex; flex-direction: column; gap: 10px; }
+.legend-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-muted); }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.legend-value { margin-left: auto; font-weight: 600; color: var(--text); padding-left: 20px; }
+
+.brand-breakdown {
+  grid-column: 3 / 5; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+}
+.brand-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(42,47,58,0.4); }
+.brand-row:last-child { border-bottom: none; }
+.brand-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.brand-label { font-size: 13px; font-weight: 500; width: 100px; }
+.brand-bar-track { flex: 1; height: 8px; background: var(--surface3); border-radius: 4px; overflow: hidden; }
+.brand-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+.brand-pct { font-size: 13px; font-weight: 600; width: 40px; text-align: right; }
+
+.insights-panel { grid-column: 1 / 5; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.insight-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 24px; transition: all 0.3s;
+}
+.insight-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.insight-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 14px;
+}
+.insight-card:nth-child(1) .insight-icon { background: var(--green-dim); }
+.insight-card:nth-child(2) .insight-icon { background: var(--amber-dim); }
+.insight-card:nth-child(3) .insight-icon { background: var(--blue-dim); }
+.insight-title { font-family: var(--font-display); font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+.insight-text { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.insight-highlight { color: var(--accent-light); font-weight: 600; }
+
+.footer {
+  padding: 24px 40px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-text { font-size: 11px; color: var(--text-dim); }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.animate-in { animation: fadeUp 0.5s ease forwards; opacity: 0; }
+.delay-1 { animation-delay:.05s } .delay-2 { animation-delay:.1s } .delay-3 { animation-delay:.15s }
+.delay-4 { animation-delay:.2s } .delay-5 { animation-delay:.25s } .delay-6 { animation-delay:.3s }
+.delay-7 { animation-delay:.35s } .delay-8 { animation-delay:.4s }
+
+@media (max-width: 1100px) {
+  .main { grid-template-columns: 1fr 1fr; padding: 20px; }
+  .chart-panel, .ranking-panel, .table-panel, .donut-section, .brand-breakdown { grid-column: 1 / 3; }
+  .insights-panel { grid-column: 1 / 3; grid-template-columns: 1fr; }
+  .header, .filters-bar { padding-left: 20px; padding-right: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <h1>CRM Dashboard</h1>
+    <span class="badge" id="badgeMes">Carregando...</span>
+  </div>
+  <div class="header-right">
+    <div class="period-display" id="periodDisplay">📅 —</div>
+    <div class="week-selector">
+      <button class="week-btn" data-week="S1">S1</button>
+      <button class="week-btn" data-week="S2">S2</button>
+      <button class="week-btn" data-week="S3">S3</button>
+      <button class="week-btn" data-week="S4">S4</button>
+      <button class="week-btn active" data-week="all">Mês</button>
+    </div>
+  </div>
+</header>
+
+<div class="filters-bar" id="filtersBar">
+  <span class="filter-label">Marca</span>
+  <button class="brand-chip active" data-brand="all">Todas</button>
+</div>
+
+<!-- Loading state -->
+<div class="loading-state" id="loadingState">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Carregando dados do CRM...</div>
+</div>
+
+<!-- Error state -->
+<div class="error-state" id="errorState" style="display:none;">
+  <h2>Dados não encontrados</h2>
+  <p>O arquivo <code>dados-crm.json</code> não foi encontrado na mesma pasta do dashboard. 
+     Use o Cowork para coletar os dados das plataformas e gerar o JSON, ou adicione dados manualmente na planilha.</p>
+</div>
+
+<main class="main" id="dashboard" style="display:none;">
+  <div class="kpi-card animate-in delay-1" id="kpi-acoes">
+    <span class="kpi-label">Ações realizadas</span>
+    <span class="kpi-value">—</span>
+    <span class="kpi-change up">—</span>
+  </div>
+  <div class="kpi-card animate-in delay-2" id="kpi-alcance">
+    <span class="kpi-label">Alcance total</span>
+    <span class="kpi-value">—</span>
+    <span class="kpi-change up">—</span>
+  </div>
+  <div class="kpi-card animate-in delay-3" id="kpi-conversao">
+    <span class="kpi-label">Taxa conversão</span>
+    <span class="kpi-value">—</span>
+    <span class="kpi-change up">—</span>
+  </div>
+  <div class="kpi-card animate-in delay-4" id="kpi-roi">
+    <span class="kpi-label">ROI médio</span>
+    <span class="kpi-value">—</span>
+    <span class="kpi-change up">—</span>
+  </div>
+
+  <div class="chart-panel animate-in delay-5">
+    <div class="panel-header">
+      <div><div class="panel-title">Performance Semanal</div><div class="panel-subtitle">Envios vs. Conversões ao longo do mês</div></div>
+    </div>
+    <div class="chart-container"><svg class="chart-svg" id="lineChart" viewBox="0 0 700 240"></svg></div>
+  </div>
+
+  <div class="ranking-panel animate-in delay-6">
+    <div class="panel-header">
+      <div><div class="panel-title">Top Ações</div><div class="panel-subtitle">Maior resultado no período</div></div>
+    </div>
+    <div id="rankingList"></div>
+  </div>
+
+  <div class="table-panel animate-in delay-7">
+    <div class="panel-header">
+      <div><div class="panel-title">Detalhamento das Ações</div><div class="panel-subtitle">Todas as ações de CRM do período</div></div>
+    </div>
+    <table class="crm-table">
+      <thead>
+        <tr>
+          <th>Ação</th><th>Marca</th><th>Tipo</th><th>Fonte</th><th>Status</th>
+          <th>Envios</th><th>Aberturas</th><th>Conversões</th><th>Taxa Conv.</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="donut-section animate-in delay-7">
+    <div class="panel-header">
+      <div><div class="panel-title">Distribuição por Tipo</div><div class="panel-subtitle">Proporção entre canais</div></div>
+    </div>
+    <div class="donut-layout">
+      <svg class="donut-svg" id="donutChart" viewBox="0 0 180 180"></svg>
+      <div id="donutLegend" class="donut-legend"></div>
+    </div>
+  </div>
+
+  <div class="brand-breakdown animate-in delay-8">
+    <div class="panel-header">
+      <div><div class="panel-title">Performance por Marca</div><div class="panel-subtitle">Conversões relativas</div></div>
+    </div>
+    <div id="brandBars"></div>
+  </div>
+
+  <div class="insights-panel animate-in delay-8">
+    <div class="insight-card" id="insight1">
+      <div class="insight-icon">💡</div>
+      <div class="insight-title">—</div><div class="insight-text">—</div>
+    </div>
+    <div class="insight-card" id="insight2">
+      <div class="insight-icon">⚡</div>
+      <div class="insight-title">—</div><div class="insight-text">—</div>
+    </div>
+    <div class="insight-card" id="insight3">
+      <div class="insight-icon">🎯</div>
+      <div class="insight-title">—</div><div class="insight-text">—</div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer" id="footerEl" style="display:none;">
+  <span class="footer-text">Dashboard CRM — Atualizado semanalmente para reuniões</span>
+  <span class="footer-text" id="footerUpdate">Última atualização: —</span>
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// O DASHBOARD CARREGA DADOS DE: dados-crm.json (mesmo diretório)
+// O Cowork gera este JSON a partir da planilha dados-crm.xlsx
+// ══════════════════════════════════════════════════════════════════
+
+let DATA = null;
+let currentBrand = "all";
+let currentWeek = "all";
+
+const TYPE_COLORS = {
+  "E-mail": "#6C5CE7", "Push": "#00D68F", "SMS": "#FECA57", "WhatsApp": "#48DBFB"
+};
+
+// ─── DATA LOADING ───
+async function loadData() {
+  try {
+    const resp = await fetch('./dados-crm.json');
+    if (!resp.ok) throw new Error('Arquivo não encontrado');
+    DATA = await resp.json();
+    initDashboard();
+  } catch (e) {
+    console.warn('JSON externo não encontrado, usando dados embutidos de demonstração.');
+    DATA = getDemoData();
+    initDashboard();
+  }
+}
+
+function getDemoData() {
+  return {
+    config: {
+      mes_atual: "Abril 2026",
+      data_inicio: "2026-04-01",
+      data_fim: "2026-04-30",
+      ultima_atualizacao: "2026-04-01",
+      mes_anterior: { total_acoes: 14, alcance_total: 98000, taxa_conversao: 5.1, roi_medio: 3.2 }
+    },
+    marcas: [
+      { marca_id: "marca-a", nome: "Marca Alpha", cor: "#6C5CE7" },
+      { marca_id: "marca-b", nome: "Marca Beta",  cor: "#00D68F" },
+      { marca_id: "marca-c", nome: "Marca Gamma", cor: "#48DBFB" },
+      { marca_id: "marca-d", nome: "Marca Delta", cor: "#FF9FF3" }
+    ],
+    acoes: [
+      { id:1, nome:"E-mail Boas-Vindas Primavera", marca_id:"marca-a", tipo:"E-mail", fonte:"SFMC", status:"concluida", semana:"S1", envios:12400, aberturas:4960, cliques:1240, conversoes:620, receita:31000, custo:1860 },
+      { id:2, nome:"Push Oferta Relâmpago", marca_id:"marca-b", tipo:"Push", fonte:"SFMC", status:"concluida", semana:"S1", envios:8200, aberturas:2870, cliques:820, conversoes:410, receita:20500, custo:1230 },
+      { id:3, nome:"SMS Cupom Aniversariantes", marca_id:"marca-a", tipo:"SMS", fonte:"SFMC", status:"concluida", semana:"S1", envios:3100, aberturas:2480, cliques:0, conversoes:372, receita:18600, custo:930 },
+      { id:4, nome:"WhatsApp Reativação Inativos", marca_id:"marca-c", tipo:"WhatsApp", fonte:"Meta", status:"concluida", semana:"S1", envios:5600, aberturas:3360, cliques:0, conversoes:280, receita:14000, custo:840 },
+      { id:5, nome:"E-mail Lançamento Coleção", marca_id:"marca-b", tipo:"E-mail", fonte:"SFMC", status:"concluida", semana:"S2", envios:15800, aberturas:6320, cliques:2370, conversoes:790, receita:47400, custo:2370 },
+      { id:6, nome:"Push Carrinho Abandonado", marca_id:"marca-a", tipo:"Push", fonte:"SFMC", status:"concluida", semana:"S2", envios:4300, aberturas:1720, cliques:860, conversoes:516, receita:38700, custo:645 },
+      { id:7, nome:"WhatsApp Pré-Venda VIP", marca_id:"marca-d", tipo:"WhatsApp", fonte:"Meta", status:"concluida", semana:"S2", envios:2100, aberturas:1680, cliques:0, conversoes:420, receita:33600, custo:630 },
+      { id:8, nome:"E-mail Pesquisa NPS", marca_id:"marca-c", tipo:"E-mail", fonte:"SFMC", status:"concluida", semana:"S2", envios:9500, aberturas:3325, cliques:950, conversoes:95, receita:0, custo:1425 },
+      { id:9, nome:"SMS Flash Sale 48h", marca_id:"marca-b", tipo:"SMS", fonte:"SFMC", status:"concluida", semana:"S3", envios:7200, aberturas:5760, cliques:0, conversoes:864, receita:43200, custo:2160 },
+      { id:10, nome:"E-mail Cross-Sell Acessórios", marca_id:"marca-a", tipo:"E-mail", fonte:"SFMC", status:"concluida", semana:"S3", envios:11300, aberturas:4520, cliques:1695, conversoes:565, receita:22600, custo:1695 },
+      { id:11, nome:"Push Frete Grátis", marca_id:"marca-d", tipo:"Push", fonte:"SFMC", status:"ativa", semana:"S3", envios:6800, aberturas:2380, cliques:680, conversoes:340, receita:17000, custo:1020 },
+      { id:12, nome:"WhatsApp Feedback Compra", marca_id:"marca-c", tipo:"WhatsApp", fonte:"Meta", status:"concluida", semana:"S3", envios:4100, aberturas:3280, cliques:0, conversoes:164, receita:0, custo:615 },
+      { id:13, nome:"E-mail Mega Campanha Fim de Mês", marca_id:"marca-a", tipo:"E-mail", fonte:"SFMC", status:"ativa", semana:"S4", envios:18200, aberturas:7280, cliques:2730, conversoes:1092, receita:65520, custo:2730 },
+      { id:14, nome:"SMS Últimas Horas Promo", marca_id:"marca-b", tipo:"SMS", fonte:"SFMC", status:"planejada", semana:"S4", envios:5500, aberturas:4400, cliques:0, conversoes:660, receita:33000, custo:1650 },
+      { id:15, nome:"Push Win-Back 90 dias", marca_id:"marca-d", tipo:"Push", fonte:"SFMC", status:"ativa", semana:"S4", envios:3400, aberturas:1190, cliques:340, conversoes:170, receita:8500, custo:510 },
+      { id:16, nome:"WhatsApp Programa Fidelidade", marca_id:"marca-c", tipo:"WhatsApp", fonte:"Meta", status:"planejada", semana:"S4", envios:6000, aberturas:4800, cliques:0, conversoes:600, receita:30000, custo:900 },
+    ]
+  };
+}
+
+// ─── INIT ───
+function initDashboard() {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'grid';
+  document.getElementById('footerEl').style.display = 'flex';
+
+  // Header info
+  const cfg = DATA.config;
+  document.getElementById('badgeMes').textContent = cfg.mes_atual;
+  document.getElementById('periodDisplay').textContent = `📅 ${cfg.data_inicio} — ${cfg.data_fim}`;
+  document.getElementById('footerUpdate').textContent = `Última atualização: ${cfg.ultima_atualizacao}`;
+
+  // Brand chips
+  const filtersBar = document.getElementById('filtersBar');
+  DATA.marcas.forEach(m => {
+    const chip = document.createElement('button');
+    chip.className = 'brand-chip';
+    chip.dataset.brand = m.marca_id;
+    chip.textContent = m.nome;
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.brand-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentBrand = m.marca_id;
+      renderAll();
+    });
+    filtersBar.appendChild(chip);
+  });
+
+  // "Todas" click
+  filtersBar.querySelector('[data-brand="all"]').addEventListener('click', () => {
+    document.querySelectorAll('.brand-chip').forEach(c => c.classList.remove('active'));
+    filtersBar.querySelector('[data-brand="all"]').classList.add('active');
+    currentBrand = 'all';
+    renderAll();
+  });
+
+  // Week buttons
+  document.querySelectorAll('.week-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentWeek = btn.dataset.week;
+      renderAll();
+    });
+  });
+
+  renderAll();
+}
+
+// ─── HELPERS ───
+function getFiltered() {
+  return DATA.acoes.filter(a => {
+    const bMatch = currentBrand === 'all' || a.marca_id === currentBrand;
+    const wMatch = currentWeek === 'all' || a.semana === currentWeek;
+    return bMatch && wMatch;
+  });
+}
+
+function getMarca(id) { return DATA.marcas.find(m => m.marca_id === id) || { nome: id, cor: '#888' }; }
+function fmt(n) { if(n>=1e6) return (n/1e6).toFixed(1)+'M'; if(n>=1e3) return (n/1e3).toFixed(1)+'K'; return n.toString(); }
+
+// ─── KPIs ───
+function updateKPIs() {
+  const d = getFiltered();
+  const totalAcoes = d.length;
+  const alcance = d.reduce((s,a) => s + (a.envios||0), 0);
+  const conv = d.reduce((s,a) => s + (a.conversoes||0), 0);
+  const envios = d.reduce((s,a) => s + (a.envios||0), 0);
+  const taxa = envios > 0 ? (conv/envios*100).toFixed(1) : '0.0';
+  const receita = d.reduce((s,a) => s + (a.receita||0), 0);
+  const custo = d.reduce((s,a) => s + (a.custo||0), 0);
+  const roi = custo > 0 ? (receita/custo).toFixed(1) : '0.0';
+
+  const prev = DATA.config.mes_anterior || {};
+  setKPI('kpi-acoes', totalAcoes, prev.total_acoes ? ((totalAcoes-prev.total_acoes)/prev.total_acoes*100).toFixed(0) : '—');
+  setKPI('kpi-alcance', fmt(alcance), prev.alcance_total ? ((alcance-prev.alcance_total)/prev.alcance_total*100).toFixed(0) : '—');
+  setKPI('kpi-conversao', taxa+'%', prev.taxa_conversao ? (taxa-prev.taxa_conversao).toFixed(1) : '—', true);
+  setKPI('kpi-roi', roi+'x', prev.roi_medio ? ((roi-prev.roi_medio)/prev.roi_medio*100).toFixed(0) : '—');
+}
+
+function setKPI(id, value, change, isPP) {
+  const el = document.getElementById(id);
+  el.querySelector('.kpi-value').textContent = value;
+  const ch = el.querySelector('.kpi-change');
+  if (change === '—') { ch.className = 'kpi-change'; ch.textContent = '—'; return; }
+  const up = parseFloat(change) >= 0;
+  ch.className = 'kpi-change ' + (up ? 'up' : 'down');
+  ch.textContent = (up ? '↑ +' : '↓ ') + change + (isPP ? ' p.p.' : '%');
+}
+
+// ─── RANKING ───
+function updateRanking() {
+  const d = getFiltered().filter(a => a.conversoes > 0).sort((a,b) => b.conversoes - a.conversoes).slice(0,5);
+  document.getElementById('rankingList').innerHTML = d.map((a,i) => {
+    const m = getMarca(a.marca_id);
+    return `<div class="rank-item">
+      <span class="rank-num ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span>
+      <div class="rank-info"><div class="rank-name">${a.nome}</div><div class="rank-brand">${m.nome} · ${a.tipo}</div></div>
+      <div class="rank-result"><div class="rank-value">${fmt(a.conversoes)}</div><div class="rank-metric">conversões</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ─── TABLE ───
+function updateTable() {
+  const d = getFiltered();
+  const maxC = Math.max(...d.map(a => a.conversoes||0), 1);
+  document.getElementById('tableBody').innerHTML = d.map(a => {
+    const m = getMarca(a.marca_id);
+    const tx = a.envios > 0 ? (a.conversoes/a.envios*100).toFixed(1) : '0.0';
+    const bW = (a.conversoes||0)/maxC*100;
+    return `<tr>
+      <td class="action-name">${a.nome}</td>
+      <td><span style="color:${m.cor}">${m.nome}</span></td>
+      <td>${a.tipo}</td>
+      <td>${a.fonte||'—'}</td>
+      <td><span class="status-tag ${a.status}">${a.status.charAt(0).toUpperCase()+a.status.slice(1)}</span></td>
+      <td>${fmt(a.envios||0)}</td>
+      <td>${fmt(a.aberturas||0)}</td>
+      <td><div class="bar-cell"><span>${fmt(a.conversoes||0)}</span><div class="mini-bar"><div class="mini-bar-fill" style="width:${bW}%;background:${TYPE_COLORS[a.tipo]||'#888'}"></div></div></div></td>
+      <td><strong>${tx}%</strong></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── LINE CHART ───
+function updateLineChart() {
+  const svg = document.getElementById('lineChart');
+  svg.innerHTML = '';
+  const weeks = ['S1','S2','S3','S4'];
+  const labels = ['Semana 1','Semana 2','Semana 3','Semana 4'];
+  const filtered = currentBrand === 'all' ? DATA.acoes : DATA.acoes.filter(a => a.marca_id === currentBrand);
+  const envW = weeks.map(w => filtered.filter(a => a.semana===w).reduce((s,a) => s+(a.envios||0),0));
+  const conW = weeks.map(w => filtered.filter(a => a.semana===w).reduce((s,a) => s+(a.conversoes||0),0));
+  const maxV = Math.max(...envW,1);
+  const p={top:20,right:30,bottom:35,left:60}, W=700, H=240;
+  const cW=W-p.left-p.right, cH=H-p.top-p.bottom;
+
+  for(let i=0;i<=4;i++){
+    const y=p.top+(cH/4)*i;
+    svg.innerHTML+=`<line x1="${p.left}" y1="${y}" x2="${W-p.right}" y2="${y}" stroke="#2A2F3A" stroke-dasharray="4 4"/>`;
+    svg.innerHTML+=`<text x="${p.left-10}" y="${y+4}" fill="#5A6173" font-size="10" text-anchor="end" font-family="DM Sans">${fmt(maxV-(maxV/4)*i)}</text>`;
+  }
+  weeks.forEach((_,i) => {
+    svg.innerHTML+=`<text x="${p.left+(cW/3)*i}" y="${H-8}" fill="#5A6173" font-size="11" text-anchor="middle" font-family="DM Sans">${labels[i]}</text>`;
+  });
+
+  const pts = envW.map((v,i)=>({x:p.left+(cW/3)*i, y:p.top+cH-(v/maxV)*cH}));
+  svg.innerHTML+=`<defs><linearGradient id="aG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6C5CE7" stop-opacity="0.4"/><stop offset="100%" stop-color="#6C5CE7" stop-opacity="0"/></linearGradient></defs>`;
+  svg.innerHTML+=`<path d="M${pts[0].x},${p.top+cH} ${pts.map(q=>`L${q.x},${q.y}`).join(' ')} L${pts[pts.length-1].x},${p.top+cH} Z" fill="url(#aG)" opacity="0.3"/>`;
+  svg.innerHTML+=`<path d="${pts.map((q,i)=>`${i?'L':'M'}${q.x},${q.y}`).join(' ')}" fill="none" stroke="#6C5CE7" stroke-width="2.5" stroke-linecap="round"/>`;
+  pts.forEach(q => svg.innerHTML+=`<circle cx="${q.x}" cy="${q.y}" r="4" fill="#6C5CE7" stroke="#0C0F14" stroke-width="2"/>`);
+
+  const cPts = conW.map((v,i)=>({x:p.left+(cW/3)*i, y:p.top+cH-(v/maxV)*cH}));
+  svg.innerHTML+=`<path d="${cPts.map((q,i)=>`${i?'L':'M'}${q.x},${q.y}`).join(' ')}" fill="none" stroke="#00D68F" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 4"/>`;
+  cPts.forEach(q => svg.innerHTML+=`<circle cx="${q.x}" cy="${q.y}" r="4" fill="#00D68F" stroke="#0C0F14" stroke-width="2"/>`);
+
+  svg.innerHTML+=`<circle cx="${W-180}" cy="12" r="4" fill="#6C5CE7"/><text x="${W-170}" y="16" fill="#8A91A0" font-size="11" font-family="DM Sans">Envios</text>`;
+  svg.innerHTML+=`<circle cx="${W-110}" cy="12" r="4" fill="#00D68F"/><text x="${W-100}" y="16" fill="#8A91A0" font-size="11" font-family="DM Sans">Conversões</text>`;
+}
+
+// ─── DONUT ───
+function updateDonut() {
+  const d = getFiltered();
+  const types = ['E-mail','Push','SMS','WhatsApp'];
+  const counts = types.map(t => d.filter(a => a.tipo===t).reduce((s,a) => s+(a.conversoes||0),0));
+  const total = counts.reduce((s,v)=>s+v,0)||1;
+  const svg = document.getElementById('donutChart');
+  const cx=90,cy=90,r=70,ir=45;
+  let angle=-90, paths='';
+  counts.forEach((count,i)=>{
+    const pct=count/total; if(!pct) return;
+    const sw=pct*360, sR=angle*Math.PI/180, eR=(angle+sw)*Math.PI/180;
+    const x1=cx+r*Math.cos(sR),y1=cy+r*Math.sin(sR),x2=cx+r*Math.cos(eR),y2=cy+r*Math.sin(eR);
+    const x3=cx+ir*Math.cos(eR),y3=cy+ir*Math.sin(eR),x4=cx+ir*Math.cos(sR),y4=cy+ir*Math.sin(sR);
+    paths+=`<path d="M${x1},${y1} A${r},${r} 0 ${sw>180?1:0},1 ${x2},${y2} L${x3},${y3} A${ir},${ir} 0 ${sw>180?1:0},0 ${x4},${y4} Z" fill="${TYPE_COLORS[types[i]]}" opacity="0.85"/>`;
+    angle+=sw;
+  });
+  paths+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#E8ECF4" font-family="Fraunces" font-size="20" font-weight="500">${fmt(total)}</text>`;
+  paths+=`<text x="${cx}" y="${cy+14}" text-anchor="middle" fill="#5A6173" font-size="9" font-family="DM Sans">conversões</text>`;
+  svg.innerHTML=paths;
+  document.getElementById('donutLegend').innerHTML=types.map((t,i)=>`<div class="legend-item"><span class="legend-dot" style="background:${TYPE_COLORS[t]}"></span><span>${t}</span><span class="legend-value">${fmt(counts[i])}</span></div>`).join('');
+}
+
+// ─── BRAND BARS ───
+function updateBrandBars() {
+  const d = currentWeek==='all' ? DATA.acoes : DATA.acoes.filter(a=>a.semana===currentWeek);
+  const convs = DATA.marcas.map(m => d.filter(a=>a.marca_id===m.marca_id).reduce((s,a)=>s+(a.conversoes||0),0));
+  const max = Math.max(...convs,1);
+  document.getElementById('brandBars').innerHTML=DATA.marcas.map((m,i)=>`
+    <div class="brand-row"><span class="brand-dot" style="background:${m.cor}"></span>
+    <span class="brand-label">${m.nome}</span>
+    <div class="brand-bar-track"><div class="brand-bar-fill" style="width:${(convs[i]/max*100).toFixed(0)}%;background:${m.cor}"></div></div>
+    <span class="brand-pct">${fmt(convs[i])}</span></div>`).join('');
+}
+
+// ─── INSIGHTS ───
+function updateInsights() {
+  const d = getFiltered();
+  if(!d.length) { ['insight1','insight2','insight3'].forEach(id=>{document.getElementById(id).querySelector('.insight-title').textContent='Sem dados';document.getElementById(id).querySelector('.insight-text').textContent='Selecione outro filtro.';}); return; }
+
+  const types=['E-mail','Push','SMS','WhatsApp'];
+  const tp=types.map(t=>{const items=d.filter(a=>a.tipo===t);const e=items.reduce((s,a)=>s+(a.envios||0),0);const c=items.reduce((s,a)=>s+(a.conversoes||0),0);return{tipo:t,taxa:e>0?c/e*100:0,conv:c};}).filter(t=>t.conv>0).sort((a,b)=>b.taxa-a.taxa);
+
+  if(tp.length){
+    const b=tp[0];
+    document.getElementById('insight1').querySelector('.insight-title').textContent=`${b.tipo} lidera em conversão`;
+    document.getElementById('insight1').querySelector('.insight-text').innerHTML=`O canal <span class="insight-highlight">${b.tipo}</span> teve taxa de <span class="insight-highlight">${b.taxa.toFixed(1)}%</span>, superando os demais. Considere aumentar o volume neste canal.`;
+  }
+  const best=[...d].sort((a,b)=>(b.conversoes||0)-(a.conversoes||0))[0];
+  if(best){
+    const tx=(best.conversoes/best.envios*100).toFixed(1);
+    document.getElementById('insight2').querySelector('.insight-title').textContent='Ação destaque do período';
+    document.getElementById('insight2').querySelector('.insight-text').innerHTML=`"<span class="insight-highlight">${best.nome}</span>" gerou ${fmt(best.conversoes)} conversões (${tx}%) com receita de R$ ${fmt(best.receita||0)}. Timing e segmentação merecem ser replicados.`;
+  }
+  if(tp.length>1){
+    const w=tp[tp.length-1];
+    document.getElementById('insight3').querySelector('.insight-title').textContent='Oportunidade de melhoria';
+    document.getElementById('insight3').querySelector('.insight-text').innerHTML=`O canal <span class="insight-highlight">${w.tipo}</span> teve taxa de ${w.taxa.toFixed(1)}%, a menor entre os canais. Revise copy, segmentação ou horário de disparo.`;
+  }
+}
+
+function renderAll() { updateKPIs(); updateRanking(); updateTable(); updateLineChart(); updateDonut(); updateBrandBars(); updateInsights(); }
+
+// Boot
+loadData();
+</script>
+</body>
+</html>

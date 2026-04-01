@@ -1,0 +1,109 @@
+{
+  "projeto": "CRM Dashboard",
+  "versao": "1.0",
+  "ultima_atualizacao": "2026-04-01",
+  
+  "periodo": {
+    "mes_atual": "Abril 2026",
+    "data_inicio": "2026-04-01",
+    "data_fim": "2026-04-30"
+  },
+
+  "fontes": {
+    "meta_whatsapp": {
+      "nome": "Gerenciador de WhatsApp Meta",
+      "url": "https://business.facebook.com/latest/whatsapp_manager",
+      "tipo_acesso": "browser",
+      "campos_coletar": [
+        "Campaign Name",
+        "Messages Sent",
+        "Messages Delivered",
+        "Messages Read",
+        "Replies",
+        "Campaign Status",
+        "Start Date",
+        "End Date"
+      ],
+      "mapeamento": {
+        "Campaign Name": "nome",
+        "Messages Sent": "envios",
+        "Messages Delivered": "entregas",
+        "Messages Read": "aberturas",
+        "Replies": "conversoes",
+        "Campaign Status": "status",
+        "Start Date": "data"
+      },
+      "defaults": {
+        "tipo": "WhatsApp",
+        "canal_detalhe": "Meta WhatsApp Manager",
+        "fonte": "Meta"
+      }
+    },
+
+    "sfmc": {
+      "nome": "Salesforce Marketing Cloud",
+      "url": "INSERIR_URL_DO_SEU_AMBIENTE_SFMC",
+      "tipo_acesso": "browser",
+      "campos_coletar": [
+        "Journey Name",
+        "Email Name",
+        "Channel",
+        "Total Sent",
+        "Total Delivered",
+        "Unique Opens",
+        "Unique Clicks",
+        "Conversions",
+        "Bounces",
+        "Unsubscribes",
+        "Send Date",
+        "Status"
+      ],
+      "mapeamento": {
+        "Journey Name": "nome",
+        "Channel": "tipo",
+        "Total Sent": "envios",
+        "Total Delivered": "entregas",
+        "Unique Opens": "aberturas",
+        "Unique Clicks": "cliques",
+        "Conversions": "conversoes",
+        "Bounces": "bounces",
+        "Unsubscribes": "unsubs",
+        "Send Date": "data",
+        "Status": "status"
+      },
+      "defaults": {
+        "canal_detalhe": "SFMC Journey",
+        "fonte": "SFMC"
+      }
+    }
+  },
+
+  "marcas": [
+    { "marca_id": "marca-a", "nome": "Marca Alpha", "cor": "#6C5CE7", "ativa": true },
+    { "marca_id": "marca-b", "nome": "Marca Beta",  "cor": "#00D68F", "ativa": true },
+    { "marca_id": "marca-c", "nome": "Marca Gamma", "cor": "#48DBFB", "ativa": true },
+    { "marca_id": "marca-d", "nome": "Marca Delta", "cor": "#FF9FF3", "ativa": true }
+  ],
+
+  "tipos_acao": ["E-mail", "SMS", "Push", "WhatsApp"],
+
+  "status_validos": ["concluida", "ativa", "planejada"],
+
+  "regras_semana": {
+    "S1": { "dia_inicio": 1,  "dia_fim": 7 },
+    "S2": { "dia_inicio": 8,  "dia_fim": 14 },
+    "S3": { "dia_inicio": 15, "dia_fim": 21 },
+    "S4": { "dia_inicio": 22, "dia_fim": 31 }
+  },
+
+  "metricas_comparacao": {
+    "mes_anterior": {
+      "total_acoes": 0,
+      "alcance_total": 0,
+      "taxa_conversao": 0,
+      "roi_medio": 0
+    }
+  },
+
+  "notas": "Edite os campos 'url' das fontes com as URLs reais do seu ambiente. Atualize 'marcas' com os nomes reais das suas marcas. O campo 'metricas_comparacao.mes_anterior' deve ser atualizado no início de cada mês com os totais do mês encerrado."
+}

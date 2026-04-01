@@ -1,0 +1,22 @@
+{
+  "config": {
+    "mes_atual": "Abril 2026",
+    "data_inicio": "2026-04-01",
+    "data_fim": "2026-04-30",
+    "ultima_atualizacao": "2026-04-01",
+    "responsavel": "Seu Nome",
+    "mes_anterior": {
+      "total_acoes": 14,
+      "alcance_total": 98000,
+      "taxa_conversao": 5.1,
+      "roi_medio": 3.2
+    }
+  },
+  "marcas": [
+    { "marca_id": "marca-a", "nome": "Marca Alpha", "cor": "#6C5CE7" },
+    { "marca_id": "marca-b", "nome": "Marca Beta",  "cor": "#00D68F" },
+    { "marca_id": "marca-c", "nome": "Marca Gamma", "cor": "#48DBFB" },
+    { "marca_id": "marca-d", "nome": "Marca Delta", "cor": "#FF9FF3" }
+  ],
+  "acoes": []
+}
